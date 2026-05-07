@@ -1,0 +1,37 @@
+# Core
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+gunicorn>=23.0.0
+
+# HTTP client
+httpx>=0.28.0
+
+# Validation & Settings
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+
+# Database
+sqlalchemy[asyncio]>=2.0.36
+asyncpg>=0.30.0
+alembic>=1.14.0
+
+# Redis
+redis>=5.2.0
+
+# Security
+cryptography>=44.0.0
+
+# Logging
+structlog>=24.4.0
+
+# Monitoring
+prometheus-client>=0.21.0
+
+# Utilities
+python-multipart>=0.0.18
+
+# Testing
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
+pytest-cov>=6.0.0
+aiosqlite>=0.20.0
