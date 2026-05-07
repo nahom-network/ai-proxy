@@ -27,14 +27,6 @@ Client ───> AI Gateway Proxy (FastAPI) ───> exe.dev Internal LLM Gat
               └─ Streaming / Non-streaming forwarding
 ```
 
-### Route Mapping
-
-| External | Internal |
-|---|---|
-| `POST /v1/openai/{path}` | `http://169.254.169.254/gateway/llm/openai/{path}` |
-| `POST /v1/anthropic/{path}` | `http://169.254.169.254/gateway/llm/anthropic/{path}` |
-| `POST /v1/fireworks/{path}` | `http://169.254.169.254/gateway/llm/fireworks/{path}` |
-
 ### Project Structure
 
 ```
