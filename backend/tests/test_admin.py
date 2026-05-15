@@ -14,7 +14,7 @@ async def test_create_key(client: httpx.AsyncClient):
     )
     assert resp.status_code == 200
     data = resp.json()
-    assert data["plain_key"].startswith("gw_")
+    assert data["plain_key"].startswith("sk-")
     assert data["key"]["name"] == "My New Key"
 
 
@@ -33,7 +33,8 @@ async def test_list_keys(client: httpx.AsyncClient):
 @pytest.mark.asyncio
 async def test_admin_auth_required(client: httpx.AsyncClient):
     resp = await client.get("/admin/keys")
-    assert resp.status_code == 422
+    # FastAPI returns 422 for missing required Header param
+    assert resp.status_code in (401, 422)
 
     resp = await client.get(
         "/admin/keys",

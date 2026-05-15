@@ -20,7 +20,7 @@ Production-grade reverse proxy for LLM APIs with authentication, rate limiting, 
 ```
 Client ───> AI Gateway Proxy (FastAPI) ───> exe.dev Internal LLM Gateway
               │
-              ├─ Auth (X-API-Key header)
+              ├─ Auth (Authorization: Bearer / X-API-Key)
               ├─ Rate Limiting (Redis)
               ├─ Usage Logging (PostgreSQL)
               ├─ Request ID Tracing
@@ -128,20 +128,20 @@ Save the `plain_key` from the response — it’s shown only once.
 ```bash
 # OpenAI
 curl -X POST https://your-domain/v1/openai/v1/chat/completions \
-  -H "X-API-Key: gw_your_key" \
+  -H "Authorization: Bearer sk-your_key" \
   -H "Content-Type: application/json" \
   -d '{"model": "gpt-4o", "messages": [{"role": "user", "content": "Hello"}]}'
 
 # Anthropic
 curl -X POST https://your-domain/v1/anthropic/v1/messages \
-  -H "X-API-Key: gw_your_key" \
+  -H "Authorization: Bearer sk-your_key" \
   -H "Content-Type: application/json" \
   -H "anthropic-version: 2023-06-01" \
   -d '{"model": "claude-sonnet-4-20250514", "max_tokens": 1024, "messages": [{"role": "user", "content": "Hello"}]}'
 
 # Streaming
 curl -N -X POST https://your-domain/v1/openai/v1/chat/completions \
-  -H "X-API-Key: gw_your_key" \
+  -H "Authorization: Bearer sk-your_key" \
   -H "Content-Type: application/json" \
   -d '{"model": "gpt-4o", "messages": [{"role": "user", "content": "Hello"}], "stream": true}'
 ```
