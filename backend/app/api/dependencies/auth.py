@@ -5,6 +5,7 @@ from __future__ import annotations
 import hmac
 
 from fastapi import Depends, Header, HTTPException, Request, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -13,15 +14,46 @@ from app.db.session import get_db
 from app.models.api_key import APIKey
 from app.services.api_key_service import APIKeyService
 
+# OpenAPI security scheme: shows up as "Authorize" button in /docs.
+# auto_error=False so we can also accept the legacy X-API-Key header.
+bearer_scheme = HTTPBearer(
+    bearerFormat="sk-...",
+    description="OpenAI-compatible API key. Send as `Authorization: Bearer sk-...`",
+    auto_error=False,
+)
+
+
+def _extract_key(
+    credentials: HTTPAuthorizationCredentials | None,
+    x_api_key: str | None,
+) -> str:
+    """Pull the API key from either the Bearer token or X-API-Key header."""
+    if credentials and credentials.credentials:
+        return credentials.credentials.strip()
+    if x_api_key:
+        return x_api_key.strip()
+    raise HTTPException(
+        status.HTTP_401_UNAUTHORIZED,
+        "Missing API key. Provide `Authorization: Bearer <key>` or `X-API-Key` header.",
+        headers={"WWW-Authenticate": 'Bearer realm="api"'},
+    )
+
 
 async def get_api_key(
     request: Request,
-    x_api_key: str = Header(..., alias="X-API-Key"),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
     db: AsyncSession = Depends(get_db),
 ) -> APIKey:
-    """Validate the client API key and enforce rate limits."""
+    """Validate the client API key and enforce rate limits.
+
+    Accepts either:
+      * `Authorization: Bearer sk-...` (OpenAPI / OpenAI SDK compatible)
+      * `X-API-Key: sk-...` (legacy)
+    """
+    plain_key = _extract_key(credentials, x_api_key)
     service = APIKeyService(db)
-    model = await service.validate_key(x_api_key)
+    model = await service.validate_key(plain_key)
 
     # Check provider scope is adequate for the requested provider
     provider = request.path_params.get("provider")

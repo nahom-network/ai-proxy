@@ -8,13 +8,19 @@ import secrets
 import uuid
 
 
-def generate_api_key() -> str:
-    """Generate a secure API key with 'gw_' prefix.
+# OpenAI-compatible API key prefix. Keys look like `sk-<token>` so they
+# can be used as drop-in replacements with any OpenAI SDK / OpenAPI client
+# that expects `Authorization: Bearer sk-...`.
+API_KEY_PREFIX = "sk-"
 
-    Format: gw_<48 bytes of urlsafe base64>
+
+def generate_api_key() -> str:
+    """Generate a secure API key with OpenAI-compatible 'sk-' prefix.
+
+    Format: sk-<48 bytes of urlsafe base64>
     """
     token = secrets.token_urlsafe(48)
-    return f"gw_{token}"
+    return f"{API_KEY_PREFIX}{token}"
 
 
 def hash_api_key(key: str) -> str:
